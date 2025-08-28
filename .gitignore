@@ -1,0 +1,22 @@
+# Archivos de Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Archivos binarios y compilados
+bin/
+obj/
+Debug/
+Release/
+
+# Archivos temporales
+*.log
+*.vsidx
+*.db
+*.ldf
+*.mdf
+
+# Archivos de configuración de usuario
+*.vscode/

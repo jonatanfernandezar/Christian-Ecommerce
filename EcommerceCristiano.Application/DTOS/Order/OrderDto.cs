@@ -1,0 +1,19 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace EcommerceCristiano.Application.DTOS.Order
+{
+    public class OrderDto
+    {
+        public Guid OrderId { get; set; }
+        public Guid UserId { get; set; }
+        public Guid SellerId { get; set; }
+        public DateTime OrderDate { get; set; }
+        public List<OrderItemDto> Items { get; set; } = new();
+        public decimal Total { get; set; }
+        public string Status { get; set; } = string.Empty;
+    }
+}
