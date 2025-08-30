@@ -4,6 +4,11 @@
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+      <!-- ⚠️ Esto hace que todos los warnings de estilo se muestren como advertencias, no como errores -->
+      <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+
+      <!-- Desactivar IDE0040 específicamente -->
+      <NoWarn>IDE0040</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

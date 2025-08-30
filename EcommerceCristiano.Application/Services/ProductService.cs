@@ -1,4 +1,4 @@
-﻿using EcommerceCristiano.Domain.Repositories;
+using EcommerceCristiano.Domain.Repositories;
 using EcommerceCristiano.Application.DTOS.Product;
 using EcommerceCristiano.Application.Interfaces;
 using EcommerceCristiano.Domain.Entities;
@@ -9,17 +9,31 @@ namespace EcommerceCristiano.Application.Services
     public class ProductService : IProductService
     {
         private readonly IProductRepository _productRepository;
+        private readonly ISellerRepository _sellerProfileRepository;
+        private readonly ICategoryRepository _categoryRepository;
         private readonly IMapper _mapper;
 
-        public ProductService(IProductRepository productRepository, IMapper mapper)
+        public ProductService(
+            IProductRepository productRepository,
+            ISellerRepository sellerProfileRepository,
+            ICategoryRepository categoryRepository,
+            IMapper mapper)
         {
             _productRepository = productRepository;
+            _sellerProfileRepository = sellerProfileRepository;
+            _categoryRepository = categoryRepository;
             _mapper = mapper;
         }
 
         public async Task<ProductDto> CreateProductAsync(Guid sellerId, CreateProductDto dto)
         {
-            var product = new Product(sellerId, dto.Name, dto.Description, dto.Price, dto.Stock, dto.Category);
+            var sellerProfile = await _sellerProfileRepository.GetByIdAsync(sellerId);
+            if (sellerProfile == null) throw new Exceptions.NotFoundException("Vendedor no encontrado");
+
+            var category = await _categoryRepository.GetByIdAsync(dto.CategoryId);
+            if (category == null) throw new Exceptions.NotFoundException("Categoría no encontrada");
+
+            var product = new Product(sellerProfile, category, dto.Name, dto.Description, dto.Price, dto.Stock);
 
             await _productRepository.AddAsync(product);
             return _mapper.Map<ProductDto>(product);
@@ -29,7 +43,7 @@ namespace EcommerceCristiano.Application.Services
         {
             var product = await _productRepository.GetByIdAsync(productId);
             if (product == null) throw new Exceptions.NotFoundException("Producto no encontrado");
-            if (product.SellerId != sellerId) throw new Exceptions.ForbiddenException("No puedes eliminar este producto");
+            if (product.SellerProfileId != sellerId) throw new Exceptions.ForbiddenException("No puedes eliminar este producto");
 
             await _productRepository.DeleteAsync(productId);
         }
@@ -63,9 +77,16 @@ namespace EcommerceCristiano.Application.Services
         {
             var product = await _productRepository.GetByIdAsync(productId);
             if (product == null) throw new Exceptions.NotFoundException("Producto no encontrado");
-            if (product.SellerId != sellerId) throw new Exceptions.ForbiddenException("No puedes editar este producto");
+            if (product.SellerProfileId != sellerId) throw new Exceptions.ForbiddenException("No puedes editar este producto");
 
-            product.Update(dto.Name, dto.Description, dto.Price, dto.Stock, dto.Category); // agregar método Update en la entidad
+            var sellerProfile = await _sellerProfileRepository.GetByIdAsync(sellerId);
+            if (sellerProfile == null) throw new Exceptions.NotFoundException("Vendedor no encontrado");
+
+            var category = await _categoryRepository.GetByIdAsync(dto.CategoryId);
+            if (category == null) throw new Exceptions.NotFoundException("Categoría no encontrada");
+
+            product.Update(sellerProfile, category, dto.Name, dto.Description, dto.Price, dto.Stock);
+
             await _productRepository.UpdateAsync(product);
             return _mapper.Map<ProductDto>(product);
         }

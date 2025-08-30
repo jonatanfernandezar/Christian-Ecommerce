@@ -1,41 +1,56 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System;
 
 namespace EcommerceCristiano.Domain.Entities
 {
     public class Product
     {
         public Guid Id { get; private set; } = Guid.NewGuid();
-        public Guid SellerId { get; private set; }
+
+        // FKs
+        public Guid SellerProfileId { get; private set; }
+        public Guid CategoryId { get; private set; }
+
+        // Propiedades
         public string Name { get; private set; }
         public string Description { get; private set; }
         public decimal Price { get; private set; }
         public int Stock { get; private set; }
-        public string Category { get; private set; }
 
+        // Navegaciones
+        public SellerProfile SellerProfile { get; private set; }
+        public Category Category { get; private set; }
+
+        // Constructor privado para EF
         private Product() { }
 
-        public Product(Guid sellerId, string name, string description, decimal price, int stock, string category)
+        // Constructor principal
+        public Product(SellerProfile sellerProfile, Category category, string name, string description, decimal price, int stock)
         {
-            SellerId = sellerId;
+            SellerProfile = sellerProfile ?? throw new ArgumentNullException(nameof(sellerProfile));
+            SellerProfileId = sellerProfile.Id;
+
+            Category = category ?? throw new ArgumentNullException(nameof(category));
+            CategoryId = category.Id;
+
             Name = name;
             Description = description;
             Price = price;
             Stock = stock;
-            Category = category;
         }
 
-        public void Update(string name, string description, decimal price, int stock, string category)
+        // Método para actualizar producto
+        public void Update(SellerProfile sellerProfile, Category category, string name, string description, decimal price, int stock)
         {
+            SellerProfile = sellerProfile ?? throw new ArgumentNullException(nameof(sellerProfile));
+            SellerProfileId = sellerProfile.Id;
+
+            Category = category ?? throw new ArgumentNullException(nameof(category));
+            CategoryId = category.Id;
+
             Name = name;
             Description = description;
             Price = price;
             Stock = stock;
-            Category = category;
         }
-
     }
 }

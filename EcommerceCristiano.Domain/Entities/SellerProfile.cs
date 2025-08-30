@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -14,8 +14,11 @@ namespace EcommerceCristiano.Domain.Entities
         public string ContactEmail { get; private set; }
         public string PhoneNumber { get; private set; }
         public string Address { get; private set; }
-        public User User { get; private set; } // navegación a User
+        public User User { get; private set; } // navegación a User                                               // Navegación a Products
+        public ICollection<Product> Products { get; private set; } = new List<Product>();
+
         private SellerProfile() { } // requerido por EF
+
         public SellerProfile(string storeName, string description, string contactEmail, string phoneNumber, string address, User user)
         {
             StoreName = storeName;

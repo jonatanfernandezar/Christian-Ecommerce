@@ -1,0 +1,40 @@
+name: CI - ECommerce Cristiano
+
+on:
+  pull_request:
+    branches:
+      - develop
+  push:
+    branches:
+      - develop
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Checkout del código
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 2. Configuración de .NET
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x' # ajusta a tu versión
+
+      # 3. Restaurar dependencias
+      - name: Restore dependencies
+        run: dotnet restore
+
+      # 4. Verificar formato con dotnet format
+      - name: Code format check
+        run: dotnet format --verify-no-changes --severity error
+
+      # 5. Compilar la solución
+      - name: Build
+        run: dotnet build --configuration Release --no-restore
+
+      # 6. Ejecutar pruebas unitarias
+      - name: Run tests
+        run: dotnet test --no-build --verbosity normal
